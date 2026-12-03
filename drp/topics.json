@@ -122,6 +122,13 @@
       "prerequisites": "Preferably MAT357 or probability, or even just a willingness to accept the definition of a probability measure. Hard Requirements: Mat257(or multivariable calc equivalent) and proof based linear algebra.",
       "mentor": "Mitchell Gaudet",
       "email": "mitchell.gaudet@mail.utoronto.ca"
+    },
+    "Nielsen-Thurston Classification": {
+      "description": "We will learn about the classification of surface homeomorphisms.",
+      "goalsAndTimeline": "Once a week for 1 hour. Textbook will be \"Automorphisms of Surfaces after Nielsen and Thurston\"",
+      "prerequisites": "Understanding of topology (Fundamental Group).",
+      "mentor": "Hadi Azizi",
+      "email": "hadi.azizi@mail.utoronto.ca"
     }
   }
 }

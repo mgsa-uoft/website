@@ -19,7 +19,7 @@ const DRP_GRAPH_DATA = {
     //{ id: "number-theory", title: "Number Theory" },
   ],
   projects: [
-    { title: "Voting Systems and Social Choice", subjects: ["analysis", "probability"]},
+    { title: "Voting Systems and Social Choice", subjects: ["applied-mathematics", "discrete-mathematics", "probability"]},
     { title: "The Taming of the (Mapping Class) Grou(p)", subjects: ["topology", "algebra"]},
     { title: "Analytic Complex Geometry", subjects: ["algebraic-geometry", "geometry"]},
     { title: "What is a differential equation?", subjects: ["analysis", "applied-mathematics", "geometry"]},
@@ -35,6 +35,7 @@ const DRP_GRAPH_DATA = {
     { title: "Bundles, Thom spaces, and pulling back universal constructions", subjects: ["topology", "geometry", "algebra"]},
     { title: "Numerical Methods for Highly Oscillatory Differential Equations", subjects: ["applied-mathematics", "computer-science", "analysis"]},
     { title: "Topics in Real Life", subjects: ["applied-mathematics", "computer-science"]},
+    { title: "Nielsen-Thurston Classification", subjects: ["topology", "geometry"]},
 
     // { title: "A Gentle Introduction to Algebraic Geometry, How to See the geometry", subjects: ["algebraic-geometry"] },
     // { title: "A Light Introduction to Monge-Ampere Equations", subjects: ["analysis"] },
