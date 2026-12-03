@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore how University of Toronto Math Directed Reading Program projects.">
+  <title>U of T Math DRP</title>
+  <link rel="icon" href="data:,">
+  <script defer src="graph-data.js"></script>
+  <script defer src="graph.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f5f4ee;
+      --surface: #fffefa;
+      --ink: #182839;
+      --muted: #536472;
+      --line: #dcded6;
+      --blue: #274fc4;
+      --blue-deep: #2044ae;
+      --blue-pale: #edf1ff;
+      --amber: #aa5c19;
+      --amber-pale: #fbeddc;
+      --sans: "Aptos", "Segoe UI", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 var(--sans); }
+    button, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: var(--blue-deep); }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    .shell { width: min(1360px, calc(100% - 88px)); margin-inline: auto; }
+    .site-header { border-bottom: 1px solid var(--line); }
+    .site-header .shell {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand { display: flex; gap: 12px; align-items: center; font-size: 14px; font-weight: 700; }
+    .intro { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding: 37px 0 29px; }
+    .eyebrow { margin: 0 0 7px; color: var(--blue-deep); font-size: 12px; font-weight: 800; letter-spacing: .12em; }
+    h1 { margin: 0; font: 400 clamp(42px, 5.15vw, 75px)/.99 Georgia, serif; letter-spacing: -.061em; }
+    .subtitle { margin: 14px 0 0; color: var(--muted); font-size: 16px; }
+    .summary { display: flex; flex: 0 0 auto; gap: 24px; margin: 0 0 3px; }
+    .summary > div { display: grid; min-width: 72px; border-left: 1px solid var(--line); padding-left: 15px; }
+    .summary dt { order: 2; color: var(--muted); font-size: 12px; }
+    .summary dd { margin: 0; font: 30px/1.15 Georgia, serif; font-variant-numeric: lining-nums tabular-nums; }
+    .workspace {
+      --plot-height: clamp(430px, calc(100dvh - 412px), 670px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(270px, 310px);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .panel { min-width: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; }
+    .graph-panel { display: flex; flex-direction: column; }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 58px;
+      gap: 12px;
+      padding: 10px 19px;
+    }
+    h2, h3, p { overflow-wrap: anywhere; }
+    .panel-header h2, .explorer-header h2 { margin: 0; font-size: 15px; letter-spacing: -.015em; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
+    .legend li { display: flex; align-items: center; gap: 6px; }
+    .dot { background: var(--blue); display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+    .dot.project { background: var(--amber); width: 7px; height: 7px; }
+    .plot {
+      position: relative;
+      display: grid;
+      min-height: 400px;
+      height: var(--plot-height);
+      border-block: 1px solid var(--line);
+      background-color: #fafaf5;
+      background-image: radial-gradient(#dfe2d9 1px, transparent 1px);
+      background-size: 16px 16px;
+      background-position: center;
+    }
+    #project-graph { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; }
+    #project-graph.is-panning { cursor: grabbing; }
+    .graph-edge { stroke: #9faec7; stroke-width: 1.15; opacity: .66; vector-effect: non-scaling-stroke; }
+    .graph-edge.is-active { stroke: var(--blue); stroke-width: 1.8; opacity: .82; }
+    .graph-node { cursor: pointer; outline: none; }
+    .graph-node .hit-area { fill: transparent; }
+    .graph-node .target { fill: var(--blue); stroke: #fff; stroke-width: 2; }
+    .graph-node[data-kind="project"] .target { fill: var(--amber); }
+    .graph-node .ring { fill: var(--blue-pale); stroke: #c8d3f8; stroke-width: 1; }
+    .graph-node[data-kind="project"] .ring { fill: var(--amber-pale); stroke: #ead0ae; }
+    .graph-node .label {
+      fill: var(--ink);
+      stroke: #fafaf5;
+      stroke-width: 4;
+      stroke-linejoin: round;
+      paint-order: stroke;
+      font: 700 16px var(--sans);
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .is-compact .graph-node .label { font-size: 18px; }
+    .graph-node.is-selected .ring, .graph-node:hover .ring, .graph-node:focus-visible .ring {
+      stroke: var(--blue-deep);
+      stroke-width: 2.6;
+    }
+    .graph-node.is-dimmed { opacity: .26; }
+    .graph-edge.is-dimmed { opacity: .13; }
+    .graph-node.is-dimmed:hover, .graph-node.is-dimmed:focus-visible { opacity: 1; }
+    .tooltip {
+      position: absolute;
+      z-index: 1;
+      max-width: min(260px, 80%);
+      padding: 6px 10px;
+      border-radius: 6px;
+      color: white;
+      background: var(--ink);
+      font-size: 12px;
+      line-height: 1.35;
+      pointer-events: none;
+    }
+    .graph-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px 8px 18px; }
+    .graph-tip { margin: 0; color: var(--muted); font-size: 12px; }
+    .zoom-controls { display: flex; flex: 0 0 auto; align-items: center; gap: 4px; }
+    .zoom-controls button, .clear-button {
+      cursor: pointer;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+    .zoom-controls button { min-width: 33px; height: 32px; padding: 0 8px; font-size: 18px; }
+    .zoom-controls #reset-view { white-space: nowrap; font-size: 12px; }
+    .zoom-controls button:hover, .clear-button:hover { background: var(--blue-pale); }
+    .explorer { display: flex; flex-direction: column; max-height: calc(var(--plot-height) + 110px); }
+    .explorer-header { padding: 17px 16px 14px; border-bottom: 1px solid var(--line); }
+    .search { position: relative; margin-top: 12px; }
+    .search::before {
+      content: "";
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      left: 12px;
+      top: 11px;
+      border: 1.5px solid var(--muted);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .search::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 1.5px;
+      left: 20px;
+      top: 22px;
+      background: var(--muted);
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+    #graph-search {
+      width: 100%;
+      min-height: 38px;
+      padding: 7px 9px 7px 33px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      background: #f9f9f4;
+      font-size: 13px;
+    }
+    #graph-search::placeholder { color: var(--muted); }
+    .results { padding: 14px 16px 16px; overflow: auto; scrollbar-gutter: stable; }
+    .results-heading { display: flex; align-items: start; justify-content: space-between; column-gap: 8px; }
+    .results-heading h3 { margin: 0; font-size: 14px; }
+    .results-heading .selected-title { font: 400 23px/1.16 Georgia, serif; letter-spacing: -.025em; }
+    .clear-button { flex: 0 0 auto; padding: 3px 8px; font-size: 12px; }
+    #details p { margin: 6px 0 12px; color: var(--muted); font-size: 13px; }
+    .project-link {
+      display: inline-block;
+      margin: 12px 0 15px;
+      padding: 7px 10px;
+      color: var(--blue-deep);
+      background: var(--blue-pale);
+      border-radius: 7px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .project-link:hover { text-decoration: underline; }
+    #result-list { list-style: none; padding: 0; margin: 6px 0 0; }
+    #result-list li + li { border-top: 1px solid #ebede6; }
+    .result {
+      width: 100%;
+      display: flex;
+      gap: 9px;
+      min-height: 40px;
+      padding: 8px 4px;
+      align-items: center;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .result:hover, .result:focus-visible { background: var(--blue-pale); }
+    .result-name { flex: 1; overflow-wrap: anywhere; }
+    .count {
+      flex: 0 0 auto;
+      padding: 1px 6px;
+      min-width: 23px;
+      color: var(--blue-deep);
+      background: var(--blue-pale);
+      border-radius: 5px;
+      text-align: center;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .noscript { padding: 12px; color: var(--ink); }
+    @media (max-width: 1000px) {
+      .shell { width: calc(100% - 48px); }
+      .workspace { grid-template-columns: minmax(0, 1fr) minmax(240px, 270px); }
+      .summary { gap: 12px; }
+    }
+    @media (max-width: 760px) {
+      .shell { width: calc(100% - 28px); }
+      .site-header .shell { min-height: 58px; }
+      .brand { font-size: 13px; }
+      .intro { align-items: start; flex-direction: column; gap: 16px; padding: 23px 0 17px; }
+      .subtitle { margin-top: 10px; font-size: 14px; }
+      .summary { gap: 18px; }
+      .summary > div { min-width: 58px; padding-left: 10px; }
+      .summary dd { font-size: 24px; }
+      .workspace { grid-template-columns: 1fr; gap: 12px; }
+      .plot { min-height: 350px; height: clamp(350px, 61vw, 470px); }
+      .panel-header { min-height: 49px; padding-inline: 12px; }
+      .graph-footer { padding-left: 12px; }
+      .graph-tip .scroll-instruction { display: none; }
+      .explorer { max-height: 485px; }
+    }
+    @media (pointer: coarse) {
+      .graph-tip .scroll-instruction { display: none; }
+      .zoom-controls button { min-width: 38px; height: 38px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell">
+      <div class="brand">U of T Math DRP</div>
+      <a href="../">Back to MGSA</a>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <p class="eyebrow" id="cohort"></p>
+        <h1>Project Graph</h1>
+        <p class="subtitle">Select a subject or project to see its connections and open its topic page.</p>
+      </div>
+      <dl class="summary" aria-label="Graph totals">
+        <div><dt>Subjects</dt><dd id="subject-count">–</dd></div>
+        <div><dt>Projects</dt><dd id="project-count">–</dd></div>
+        <div><dt>Connections</dt><dd id="edge-count">–</dd></div>
+      </dl>
+    </div>
+    <div class="workspace">
+      <section class="panel graph-panel" aria-labelledby="network-title">
+        <div class="panel-header">
+          <h2 id="network-title">Subject network</h2>
+          <ul class="legend" aria-label="Graph legend">
+            <li><span class="dot"></span>Subject</li>
+            <li><span class="dot project"></span>Project</li>
+          </ul>
+        </div>
+        <div class="plot" id="plot">
+          <svg id="project-graph" role="group" aria-label="Interactive network of subjects and projects" aria-describedby="graph-help"></svg>
+          <div class="tooltip" id="tooltip" aria-hidden="true" hidden></div>
+          <noscript><p class="noscript">Enable JavaScript to use the graph.</p></noscript>
+        </div>
+        <div class="graph-footer">
+          <p class="graph-tip" id="graph-help">Select a node to explore<span class="scroll-instruction"> · Drag to pan</span></p>
+          <div class="zoom-controls" aria-label="Graph zoom">
+            <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+            <button type="button" id="reset-view">Reset view</button>
+            <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+      </section>
+      <aside class="panel explorer" aria-labelledby="explore-title">
+        <div class="explorer-header">
+          <h2 id="explore-title">Explore projects</h2>
+          <div class="search">
+            <label class="sr-only" for="graph-search">Search subjects and projects</label>
+            <input type="search" id="graph-search" placeholder="Search subjects or projects" autocomplete="off">
+          </div>
+        </div>
+        <div class="results" id="results">
+          <div class="results-heading">
+            <h3 id="details-title">Subjects</h3>
+            <button type="button" id="clear-selection" class="clear-button" hidden>Clear</button>
+          </div>
+          <div id="details"></div>
+          <ul id="result-list" aria-labelledby="details-title"></ul>
+        </div>
+        <p id="status" class="sr-only" role="status"></p>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
