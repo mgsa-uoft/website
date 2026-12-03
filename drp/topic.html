@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>U of T Math DRP</title>
+  <link rel="icon" href="data:,">
+  <script defer src="graph-data.js"></script>
+  <script defer src="topic.js"></script>
+  <style>
+    body { margin: 0; background: #f5f4ee; color: #182839; font: 1rem/1.6 "Aptos", "Segoe UI", system-ui, sans-serif; }
+    main { width: min(44rem, calc(100% - 2rem)); margin: clamp(2rem, 7vw, 6rem) auto; }
+    a { color: #2044ae; }
+    article { margin-top: 1.5rem; padding: clamp(1.25rem, 5vw, 3rem); background: #fffefa; border: 1px solid #dcded6; border-radius: 1rem; overflow-wrap: anywhere; }
+    #kind { color: #2044ae; font-weight: 700; }
+    h1 { margin: .4rem 0 1rem; font: 400 clamp(2rem, 5vw, 3.6rem)/1.08 Georgia, serif; }
+    h2 { margin: 1.6rem 0 .4rem; font-size: 1.2rem; }
+    #content { white-space: pre-line; }
+    #content p { margin: 0; }
+    #project-links { margin: 0; padding-inline-start: 1.4rem; }
+    #project-links li + li { margin-top: .35rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="index.html">Back to project graph</a>
+    <article>
+      <span id="kind"></span>
+      <h1 id="title">Topic</h1>
+      <div id="content"></div>
+      <label id="file-choice" hidden>Choose topics.json
+        <input type="file" id="topic-file" accept=".json,application/json">
+      </label>
+      <section id="related-projects" aria-labelledby="related-projects-heading" hidden>
+        <h2 id="related-projects-heading">Related projects</h2>
+        <ul id="project-links"></ul>
+      </section>
+      <noscript>Enable JavaScript to read this topic.</noscript>
+    </article>
+  </main>
+</body>
+</html>
